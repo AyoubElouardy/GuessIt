@@ -85,23 +85,19 @@
             backdrop-filter: blur(4px);
         }
 
-        .stat-badge .icon {
-            font-size: 1rem;
-        }
-
         .stat-badge .value {
             color: #fff;
             font-weight: 700;
         }
 
-        .stat-badge.xp .value {
-            color: #a78bfa;
-        }
         .stat-badge.coins .value {
             color: #fbbf24;
         }
         .stat-badge.streak .value {
             color: #f472b6;
+        }
+        .stat-badge.xp .value {
+            color: #a78bfa;
         }
 
         .level-badge {
@@ -190,24 +186,25 @@
             border: 1px solid rgba(255, 255, 255, 0.04);
         }
 
-        .image-container .emoji-display {
-            font-size: 7rem;
-            line-height: 1;
+        .image-container .image-display {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
             filter: blur(20px);
             transition: filter 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
             user-select: none;
         }
 
-        .image-container .emoji-display.reveal-1 {
+        .image-container .image-display.reveal-1 {
             filter: blur(12px);
         }
-        .image-container .emoji-display.reveal-2 {
+        .image-container .image-display.reveal-2 {
             filter: blur(6px);
         }
-        .image-container .emoji-display.reveal-3 {
+        .image-container .image-display.reveal-3 {
             filter: blur(2px);
         }
-        .image-container .emoji-display.reveal-4 {
+        .image-container .image-display.reveal-4 {
             filter: blur(0px);
         }
 
@@ -406,8 +403,8 @@
                 font-size: 0.7rem;
                 padding: 3px 10px 3px 6px;
             }
-            .image-container .emoji-display {
-                font-size: 5rem;
+            .image-container .image-display {
+                object-fit: cover;
             }
             .guess-input-area input {
                 font-size: 0.9rem;
@@ -443,20 +440,17 @@
         <!-- Header -->
         <header class="header">
             <div class="logo">
-                🎯 Guess<span>It</span>
+                Guess<span>It</span>
             </div>
             <div class="stats">
                 <div class="stat-badge coins">
-                    <span class="icon">🪙</span>
-                    <span class="value" id="coinsDisplay">0</span>
+                    <span class="value" id="coinsDisplay">0</span> monedas
                 </div>
                 <div class="stat-badge streak">
-                    <span class="icon">🔥</span>
-                    <span class="value" id="streakDisplay">0</span>
+                    <span class="value" id="streakDisplay">0</span> racha
                 </div>
                 <div class="stat-badge xp">
-                    <span class="icon">⭐</span>
-                    <span class="value" id="xpDisplay">0</span>
+                    <span class="value" id="xpDisplay">0</span> XP
                 </div>
                 <div class="level-badge" id="levelDisplay">Nivel 1</div>
             </div>
@@ -468,8 +462,8 @@
         <!-- Game -->
         <div class="game-card">
             <div class="image-container">
-                <div class="emoji-display" id="emojiDisplay">❓</div>
-                <div class="hint-overlay" id="hintCounter">🔍 0 pistas</div>
+                <img class="image-display" id="imageDisplay" src="" alt="Imagen para adivinar" />
+                <div class="hint-overlay" id="hintCounter">Pistas: 0</div>
             </div>
 
             <div class="guess-input-area">
@@ -478,11 +472,11 @@
             </div>
 
             <div class="action-row">
-                <button class="btn-secondary" id="hintBtn">💡 Pista</button>
-                <button class="btn-secondary" id="skipBtn">⏭ Saltar</button>
+                <button class="btn-secondary" id="hintBtn">Pista</button>
+                <button class="btn-secondary" id="skipBtn">Saltar</button>
             </div>
 
-            <div class="feedback waiting" id="feedback">🔮 Adivina lo que ves</div>
+            <div class="feedback waiting" id="feedback">Adivina lo que ves</div>
 
             <!-- XP bar -->
             <div class="xp-bar-wrap">
@@ -492,112 +486,111 @@
                 <span class="xp-label" id="xpLabel">0 / 100 XP</span>
             </div>
 
-            <button class="new-game-btn" id="newGameBtn">🔄 Nueva partida</button>
+            <button class="new-game-btn" id="newGameBtn">Nueva partida</button>
         </div>
     </div>
 
     <script>
         // --------------------------------------------------------------
-        // DATA
+        // DATA - sin emojis, con imágenes generadas por Picsum
         // --------------------------------------------------------------
         const CATEGORIES = {
             logos: {
                 label: 'Logotipos',
-                icon: '🏷️',
                 items: [
-                    { name: 'Apple', emoji: '🍎' },
-                    { name: 'Google', emoji: '🔍' },
-                    { name: 'Microsoft', emoji: '🪟' },
-                    { name: 'Amazon', emoji: '📦' },
-                    { name: 'Tesla', emoji: '🚗' },
-                    { name: 'Nike', emoji: '✓' },
-                    { name: 'Coca-Cola', emoji: '🥤' },
-                    { name: 'Starbucks', emoji: '☕' },
-                    { name: 'McDonald\'s', emoji: '🍟' },
-                    { name: 'Disney', emoji: '🏰' },
+                    { name: 'Apple' },
+                    { name: 'Google' },
+                    { name: 'Microsoft' },
+                    { name: 'Amazon' },
+                    { name: 'Tesla' },
+                    { name: 'Nike' },
+                    { name: 'Coca-Cola' },
+                    { name: 'Starbucks' },
+                    { name: 'McDonald\'s' },
+                    { name: 'Disney' }
                 ]
             },
             flags: {
                 label: 'Banderas',
-                icon: '🏴',
                 items: [
-                    { name: 'Estados Unidos', emoji: '🇺🇸' },
-                    { name: 'Reino Unido', emoji: '🇬🇧' },
-                    { name: 'Francia', emoji: '🇫🇷' },
-                    { name: 'Alemania', emoji: '🇩🇪' },
-                    { name: 'Italia', emoji: '🇮🇹' },
-                    { name: 'España', emoji: '🇪🇸' },
-                    { name: 'Japón', emoji: '🇯🇵' },
-                    { name: 'Brasil', emoji: '🇧🇷' },
-                    { name: 'México', emoji: '🇲🇽' },
-                    { name: 'Argentina', emoji: '🇦🇷' },
+                    { name: 'Estados Unidos' },
+                    { name: 'Reino Unido' },
+                    { name: 'Francia' },
+                    { name: 'Alemania' },
+                    { name: 'Italia' },
+                    { name: 'España' },
+                    { name: 'Japón' },
+                    { name: 'Brasil' },
+                    { name: 'México' },
+                    { name: 'Argentina' }
                 ]
             },
             pokemon: {
                 label: 'Pokémon',
-                icon: '⚡',
                 items: [
-                    { name: 'Pikachu', emoji: '⚡' },
-                    { name: 'Charizard', emoji: '🐉' },
-                    { name: 'Bulbasaur', emoji: '🌱' },
-                    { name: 'Squirtle', emoji: '🐢' },
-                    { name: 'Jigglypuff', emoji: '🎤' },
-                    { name: 'Mewtwo', emoji: '🧬' },
-                    { name: 'Eevee', emoji: '🦊' },
-                    { name: 'Snorlax', emoji: '💤' },
-                    { name: 'Gengar', emoji: '👻' },
-                    { name: 'Lucario', emoji: '🐺' },
+                    { name: 'Pikachu' },
+                    { name: 'Charizard' },
+                    { name: 'Bulbasaur' },
+                    { name: 'Squirtle' },
+                    { name: 'Jigglypuff' },
+                    { name: 'Mewtwo' },
+                    { name: 'Eevee' },
+                    { name: 'Snorlax' },
+                    { name: 'Gengar' },
+                    { name: 'Lucario' }
                 ]
             },
             food: {
                 label: 'Comida',
-                icon: '🍕',
                 items: [
-                    { name: 'Pizza', emoji: '🍕' },
-                    { name: 'Hamburguesa', emoji: '🍔' },
-                    { name: 'Sushi', emoji: '🍣' },
-                    { name: 'Taco', emoji: '🌮' },
-                    { name: 'Pasta', emoji: '🍝' },
-                    { name: 'Helado', emoji: '🍦' },
-                    { name: 'Pastel', emoji: '🎂' },
-                    { name: 'Donut', emoji: '🍩' },
-                    { name: 'Sandwich', emoji: '🥪' },
-                    { name: 'Fruta', emoji: '🍇' },
+                    { name: 'Pizza' },
+                    { name: 'Hamburguesa' },
+                    { name: 'Sushi' },
+                    { name: 'Taco' },
+                    { name: 'Pasta' },
+                    { name: 'Helado' },
+                    { name: 'Pastel' },
+                    { name: 'Donut' },
+                    { name: 'Sandwich' },
+                    { name: 'Fruta' }
                 ]
             },
             games: {
                 label: 'Videojuegos',
-                icon: '🎮',
                 items: [
-                    { name: 'Mario', emoji: '🍄' },
-                    { name: 'Zelda', emoji: '🗡️' },
-                    { name: 'Pokémon', emoji: '⚡' },
-                    { name: 'Minecraft', emoji: '⛏️' },
-                    { name: 'Fortnite', emoji: '🪂' },
-                    { name: 'Sonic', emoji: '💨' },
-                    { name: 'Call of Duty', emoji: '🔫' },
-                    { name: 'Grand Theft Auto', emoji: '🚔' },
-                    { name: 'League of Legends', emoji: '🏆' },
-                    { name: 'Among Us', emoji: '🛸' },
+                    { name: 'Mario' },
+                    { name: 'Zelda' },
+                    { name: 'Pokémon' },
+                    { name: 'Minecraft' },
+                    { name: 'Fortnite' },
+                    { name: 'Sonic' },
+                    { name: 'Call of Duty' },
+                    { name: 'Grand Theft Auto' },
+                    { name: 'League of Legends' },
+                    { name: 'Among Us' }
                 ]
             },
             artists: {
                 label: 'Artistas',
-                icon: '🎵',
                 items: [
-                    { name: 'Taylor Swift', emoji: '🎤' },
-                    { name: 'Bad Bunny', emoji: '🐰' },
-                    { name: 'BTS', emoji: '💜' },
-                    { name: 'Drake', emoji: '🦉' },
-                    { name: 'Ariana Grande', emoji: '☁️' },
-                    { name: 'Ed Sheeran', emoji: '🎸' },
-                    { name: 'Shakira', emoji: '💃' },
-                    { name: 'The Weeknd', emoji: '🌙' },
-                    { name: 'Rosalía', emoji: '🌹' },
-                    { name: 'Queen', emoji: '👑' },
+                    { name: 'Taylor Swift' },
+                    { name: 'Bad Bunny' },
+                    { name: 'BTS' },
+                    { name: 'Drake' },
+                    { name: 'Ariana Grande' },
+                    { name: 'Ed Sheeran' },
+                    { name: 'Shakira' },
+                    { name: 'The Weeknd' },
+                    { name: 'Rosalía' },
+                    { name: 'Queen' }
                 ]
             }
         };
+
+        // Función para generar URL de imagen basada en el nombre
+        function getImageUrl(name) {
+            return 'https://picsum.photos/seed/' + encodeURIComponent(name) + '/300/300';
+        }
 
         // --------------------------------------------------------------
         // STATE
@@ -623,7 +616,7 @@
         const xpDisplay = $('xpDisplay');
         const levelDisplay = $('levelDisplay');
         const categoryBar = $('categoryBar');
-        const emojiDisplay = $('emojiDisplay');
+        const imageDisplay = $('imageDisplay');
         const hintCounter = $('hintCounter');
         const guessInput = $('guessInput');
         const guessBtn = $('guessBtn');
@@ -710,21 +703,23 @@
 
             const idx = available[Math.floor(Math.random() * available.length)];
             state.usedItems.push(idx);
-            return items[idx];
+            // Añadir la URL de la imagen al item
+            const item = { ...items[idx], image: getImageUrl(items[idx].name) };
+            return item;
         }
 
         function startNewRound() {
             const item = pickItem();
             if (!item) {
-                feedback.textContent = '❌ No hay más elementos en esta categoría.';
+                feedback.textContent = 'No hay más elementos en esta categoría.';
                 feedback.className = 'feedback wrong';
                 guessInput.disabled = true;
                 guessBtn.disabled = true;
                 hintBtn.disabled = true;
                 skipBtn.disabled = true;
-                emojiDisplay.textContent = '😵';
-                emojiDisplay.className = 'emoji-display';
-                hintCounter.textContent = '🔍 0 pistas';
+                imageDisplay.src = '';
+                imageDisplay.alt = 'Sin elementos';
+                hintCounter.textContent = 'Pistas: 0';
                 return;
             }
 
@@ -732,9 +727,10 @@
             state.hintLevel = 0;
             state.isAnswered = false;
 
-            emojiDisplay.textContent = item.emoji;
-            emojiDisplay.className = 'emoji-display'; // max blur
-            hintCounter.textContent = '🔍 0 pistas';
+            imageDisplay.src = item.image;
+            imageDisplay.alt = item.name;
+            imageDisplay.className = 'image-display'; // max blur
+            hintCounter.textContent = 'Pistas: 0';
 
             guessInput.disabled = false;
             guessBtn.disabled = false;
@@ -743,28 +739,28 @@
             guessInput.value = '';
             guessInput.focus();
 
-            feedback.textContent = '🔮 Adivina lo que ves';
+            feedback.textContent = 'Adivina lo que ves';
             feedback.className = 'feedback waiting';
         }
 
         function applyHint() {
             if (state.isAnswered) return;
             if (state.hintLevel >= 4) {
-                feedback.textContent = '💡 Ya no hay más pistas.';
+                feedback.textContent = 'Ya no hay más pistas.';
                 feedback.className = 'feedback info';
                 return;
             }
             state.hintLevel += 1;
-            const classes = ['emoji-display', 'reveal-1', 'reveal-2', 'reveal-3', 'reveal-4'];
-            emojiDisplay.className = classes[state.hintLevel] || 'emoji-display';
-            hintCounter.textContent = `🔍 ${state.hintLevel} pistas`;
+            const classes = ['image-display', 'reveal-1', 'reveal-2', 'reveal-3', 'reveal-4'];
+            imageDisplay.className = classes[state.hintLevel] || 'image-display';
+            hintCounter.textContent = `Pistas: ${state.hintLevel}`;
 
             if (state.hintLevel === 4) {
-                feedback.textContent = '👀 Respuesta revelada. ¡Usa "Saltar" para continuar!';
+                feedback.textContent = 'Respuesta revelada. Usa "Saltar" para continuar.';
                 feedback.className = 'feedback info';
                 hintBtn.disabled = true;
             } else {
-                feedback.textContent = `💡 Pista ${state.hintLevel} de 4`;
+                feedback.textContent = `Pista ${state.hintLevel} de 4`;
                 feedback.className = 'feedback info';
             }
         }
@@ -775,7 +771,7 @@
 
             const input = guessInput.value.trim();
             if (!input) {
-                feedback.textContent = '✏️ Escribe algo primero.';
+                feedback.textContent = 'Escribe algo primero.';
                 feedback.className = 'feedback info';
                 return;
             }
@@ -794,12 +790,12 @@
                 state.streak += 1;
                 addXP(earnedXP);
 
-                feedback.textContent = `✅ ¡Correcto! +${earnedCoins} 🪙 +${earnedXP} ⭐ (Racha ${state.streak})`;
+                feedback.textContent = `¡Correcto! +${earnedCoins} monedas, +${earnedXP} XP (Racha ${state.streak})`;
                 feedback.className = 'feedback correct';
 
                 // Fully reveal
-                emojiDisplay.className = 'emoji-display reveal-4';
-                hintCounter.textContent = '🔍 ¡Acertaste!';
+                imageDisplay.className = 'image-display reveal-4';
+                hintCounter.textContent = '¡Acertaste!';
 
                 guessInput.disabled = true;
                 guessBtn.disabled = true;
@@ -821,7 +817,7 @@
                 saveState();
                 updateUI();
 
-                feedback.textContent = `❌ " ${input} " no es correcto. Intenta de nuevo.`;
+                feedback.textContent = `" ${input} " no es correcto. Intenta de nuevo.`;
                 feedback.className = 'feedback wrong';
                 guessInput.value = '';
                 guessInput.focus();
@@ -837,11 +833,11 @@
             saveState();
             updateUI();
 
-            feedback.textContent = `⏭ Era "${state.currentItem.name}". ¡Sigue así!`;
+            feedback.textContent = `Era "${state.currentItem.name}". ¡Sigue así!`;
             feedback.className = 'feedback info';
 
-            emojiDisplay.className = 'emoji-display reveal-4';
-            hintCounter.textContent = '🔍 Respuesta mostrada';
+            imageDisplay.className = 'image-display reveal-4';
+            hintCounter.textContent = 'Respuesta mostrada';
 
             guessInput.disabled = true;
             guessBtn.disabled = true;
@@ -877,7 +873,7 @@
             entries.forEach(([key, cat]) => {
                 const btn = document.createElement('button');
                 btn.className = `cat-btn ${key === state.category ? 'active' : ''}`;
-                btn.innerHTML = `${cat.icon} ${cat.label}`;
+                btn.textContent = cat.label;
                 btn.dataset.cat = key;
                 btn.addEventListener('click', () => {
                     if (key === state.category) return;
