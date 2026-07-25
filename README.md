@@ -23,10 +23,9 @@
     #app {
       width: 100vw;
       height: 100vh;
-      position: relative;
-      background: linear-gradient(145deg, #0b1120 0%, #1a2639 100%);
       display: flex;
       flex-direction: column;
+      background: linear-gradient(145deg, #0b1120 0%, #1a2639 100%);
       padding: 1rem;
       overflow: hidden;
     }
@@ -40,7 +39,6 @@
       gap: 0.6rem;
       padding-bottom: 0.6rem;
       z-index: 10;
-      position: relative;
     }
 
     header h1 {
@@ -76,7 +74,6 @@
       cursor: pointer;
       transition: all 0.3s ease;
       letter-spacing: 0.5px;
-      position: relative;
     }
 
     .tab:hover {
@@ -90,37 +87,35 @@
       box-shadow: 0 4px 20px rgba(243, 155, 123, 0.35);
     }
 
-    /* Contenedor principal para pantallas */
+    /* Contenedor principal: centra el contenido de forma flexible */
     main {
       flex: 1;
-      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       min-height: 0;
-      margin-top: 0.5rem;
+      position: relative;
     }
 
-    /* Pantallas: todas ocupan el mismo espacio y se superponen */
+    /* Cada pantalla ocupa todo el espacio disponible y se centra */
     .screen {
-      position: absolute;
-      top: 0;
-      left: 0;
+      display: none;
       width: 100%;
+      max-width: 1000px;
       height: 100%;
-      display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       padding: 1rem;
-      transition: opacity 0.4s ease, transform 0.4s ease;
       opacity: 0;
+      transition: opacity 0.4s ease, transform 0.4s ease;
       transform: scale(0.96);
-      pointer-events: none;
-      overflow: hidden;
     }
 
     .screen.active {
+      display: flex;
       opacity: 1;
       transform: scale(1);
-      pointer-events: auto;
     }
 
     /* Pantalla de bienvenida */
@@ -134,7 +129,6 @@
       text-align: center;
       color: #e8edff;
       text-shadow: 0 2px 20px rgba(0,0,0,0.3);
-      margin-bottom: 0.5rem;
     }
 
     .welcome-grid {
@@ -142,6 +136,8 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 2rem;
+      width: 100%;
+      max-width: 700px;
     }
 
     .welcome-btn {
@@ -159,6 +155,7 @@
       text-align: center;
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
       letter-spacing: 0.5px;
+      flex: 1 1 auto;
     }
 
     .welcome-btn .icon {
@@ -172,10 +169,6 @@
       border-color: #f39b7b;
       transform: translateY(-6px) scale(1.02);
       box-shadow: 0 15px 40px rgba(243, 155, 123, 0.15);
-    }
-
-    .welcome-btn:active {
-      transform: scale(0.96);
     }
 
     /* Pantalla de selección de subcategoría */
@@ -196,6 +189,8 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 1.5rem;
+      width: 100%;
+      max-width: 600px;
     }
 
     .subcategory-btn {
@@ -212,6 +207,7 @@
       min-width: 140px;
       text-align: center;
       box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      flex: 1 1 auto;
     }
 
     .subcategory-btn:hover {
@@ -642,16 +638,13 @@
     // --------------------------------------------------------------
     //  CAMBIO DE PANTALLA CON TRANSICIÓN
     // --------------------------------------------------------------
-    function showScreen(screenId) {
+    function showScreen(screenElement) {
       // Ocultar todas
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      // Mostrar la deseada
-      const target = document.getElementById(screenId);
-      if (target) {
-        // Forzar reflujo para animación
-        void target.offsetWidth;
-        target.classList.add('active');
-      }
+      // Mostrar la deseada (con un pequeño retraso para forzar reflujo)
+      requestAnimationFrame(() => {
+        screenElement.classList.add('active');
+      });
     }
 
     // --------------------------------------------------------------
@@ -763,7 +756,7 @@
       roundItems = getTwoRandomItems(currentItems);
       renderRound();
       questionEl.textContent = `¿Quién tiene mayor valor en ${categoryLabel}?`;
-      showScreen('game-screen');
+      showScreen(gameScreen);
     }
 
     function loadCategory(categoryKey) {
@@ -774,7 +767,7 @@
       });
 
       if (categoryKey === 'sport') {
-        showScreen('subcategory-screen');
+        showScreen(subcategoryScreen);
         return;
       }
 
@@ -828,8 +821,8 @@
     // --------------------------------------------------------------
     //  INICIO: mostrar bienvenida
     // --------------------------------------------------------------
-    showScreen('welcome-screen');
-    // Ninguna pestaña activa
+    // Aseguramos que solo welcome esté activa
+    showScreen(welcomeScreen);
     tabs.forEach(tab => tab.classList.remove('active'));
     currentCategory = null;
   </script>
