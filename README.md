@@ -112,6 +112,54 @@
       display: flex;
     }
 
+    /* Pantalla de bienvenida */
+    #welcome-screen {
+      gap: 2rem;
+    }
+
+    #welcome-screen h2 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 600;
+      text-align: center;
+      color: #e8edff;
+    }
+
+    .welcome-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+    }
+
+    .welcome-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 50px;
+      padding: 1.2rem 2.8rem;
+      font-size: clamp(1.4rem, 3vw, 2.2rem);
+      font-weight: 700;
+      color: #f0f4ff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(4px);
+      min-width: 180px;
+      text-align: center;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .welcome-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: #f39b7b;
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 15px 40px rgba(243, 155, 123, 0.2);
+    }
+
+    .welcome-btn .icon {
+      display: block;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      margin-bottom: 0.3rem;
+    }
+
     /* Pantalla de selección de subcategoría (para Sport) */
     #subcategory-screen {
       gap: 1.5rem;
@@ -324,6 +372,14 @@
 
     /* Responsive */
     @media (max-width: 600px) {
+      .welcome-grid {
+        gap: 1rem;
+      }
+      .welcome-btn {
+        min-width: 130px;
+        padding: 0.8rem 1.5rem;
+        font-size: 1.2rem;
+      }
       .subcategory-grid {
         gap: 0.8rem;
       }
@@ -366,13 +422,29 @@
     <header>
       <h1>guessit.com</h1>
       <div class="tab-bar">
-        <button class="tab active" data-category="sport">⚽ Sport</button>
+        <button class="tab" data-category="sport">⚽ Sport</button>
         <button class="tab" data-category="business">💼 Business</button>
         <button class="tab" data-category="famous">🌟 Famous</button>
       </div>
     </header>
 
     <main>
+      <!-- Pantalla de bienvenida -->
+      <div id="welcome-screen" class="screen active">
+        <h2>Elige una categoría</h2>
+        <div class="welcome-grid">
+          <button class="welcome-btn" data-category="sport">
+            <span class="icon">⚽</span> Sport
+          </button>
+          <button class="welcome-btn" data-category="business">
+            <span class="icon">💼</span> Business
+          </button>
+          <button class="welcome-btn" data-category="famous">
+            <span class="icon">🌟</span> Famous
+          </button>
+        </div>
+      </div>
+
       <!-- Pantalla de selección de subcategoría (solo para Sport) -->
       <div id="subcategory-screen" class="screen">
         <h2>Elige un deporte</h2>
@@ -479,8 +551,8 @@
     // --------------------------------------------------------------
     //  ESTADO
     // --------------------------------------------------------------
-    let currentCategory = 'sport';
-    let currentSubcategory = null; // para sport
+    let currentCategory = null;
+    let currentSubcategory = null;
     let currentItems = [];
     let roundItems = [];
     let score = 0;
@@ -492,6 +564,7 @@
     //  DOM REFS
     // --------------------------------------------------------------
     const tabs = document.querySelectorAll('.tab');
+    const welcomeScreen = document.getElementById('welcome-screen');
     const subcategoryScreen = document.getElementById('subcategory-screen');
     const gameScreen = document.getElementById('game-screen');
     const optionsContainer = document.getElementById('options-container');
@@ -501,6 +574,7 @@
     const roundsSpan = document.getElementById('rounds-count');
     const nextBtn = document.getElementById('next-btn');
     const subBtns = document.querySelectorAll('.subcategory-btn');
+    const welcomeBtns = document.querySelectorAll('.welcome-btn');
 
     // --------------------------------------------------------------
     //  FUNCIONES AUXILIARES
@@ -630,6 +704,7 @@
       renderRound();
       questionEl.textContent = `¿Quién tiene mayor valor en ${categoryLabel}?`;
       // Mostrar pantalla de juego
+      welcomeScreen.classList.remove('active');
       subcategoryScreen.classList.remove('active');
       gameScreen.classList.add('active');
     }
@@ -641,11 +716,13 @@
         tab.classList.toggle('active', tab.dataset.category === categoryKey);
       });
 
+      // Ocultar welcome
+      welcomeScreen.classList.remove('active');
+
       if (categoryKey === 'sport') {
         // Mostrar pantalla de selección de subcategoría
         gameScreen.classList.remove('active');
         subcategoryScreen.classList.add('active');
-        // No iniciar juego aún
         return;
       }
 
@@ -667,6 +744,15 @@
     // --------------------------------------------------------------
     //  EVENTOS
     // --------------------------------------------------------------
+    // Botones de bienvenida
+    welcomeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.category;
+        loadCategory(cat);
+      });
+    });
+
+    // Pestañas superiores
     tabs.forEach(tab => {
       tab.addEventListener('click', () => {
         const cat = tab.dataset.category;
@@ -676,6 +762,7 @@
       });
     });
 
+    // Botones de subcategoría
     subBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         const sport = btn.dataset.sport;
@@ -683,13 +770,19 @@
       });
     });
 
+    // Botón siguiente
     nextBtn.addEventListener('click', nextRound);
 
     // --------------------------------------------------------------
-    //  INICIO: cargar Sport por defecto (muestra subcategorías)
+    //  INICIO: mostrar pantalla de bienvenida
     // --------------------------------------------------------------
-    // Por defecto, activamos Sport y mostramos la pantalla de subcategorías
-    loadCategory('sport');
+    // Aseguramos que solo welcome esté activa
+    welcomeScreen.classList.add('active');
+    subcategoryScreen.classList.remove('active');
+    gameScreen.classList.remove('active');
+    // Ninguna pestaña activa
+    tabs.forEach(tab => tab.classList.remove('active'));
+    currentCategory = null;
   </script>
 </body>
 </html>
