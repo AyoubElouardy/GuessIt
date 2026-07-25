@@ -10,7 +10,7 @@
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
     html, body {
@@ -18,20 +18,20 @@
       height: 100%;
       overflow: hidden;
       background: #0b1120;
-      color: #f0f4ff;
     }
 
     #app {
       width: 100vw;
       height: 100vh;
+      position: relative;
+      background: linear-gradient(145deg, #0b1120 0%, #1a2639 100%);
       display: flex;
       flex-direction: column;
-      background: linear-gradient(145deg, #0b1120 0%, #1a2639 100%);
       padding: 1rem;
       overflow: hidden;
     }
 
-    /* Header */
+    /* Header fijo */
     header {
       flex-shrink: 0;
       display: flex;
@@ -39,6 +39,8 @@
       align-items: center;
       gap: 0.6rem;
       padding-bottom: 0.6rem;
+      z-index: 10;
+      position: relative;
     }
 
     header h1 {
@@ -48,17 +50,19 @@
       background: linear-gradient(135deg, #f9d976, #f39b7b);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 30px rgba(243, 155, 123, 0.2);
+      text-shadow: 0 0 40px rgba(243, 155, 123, 0.15);
+      user-select: none;
     }
 
     .tab-bar {
       display: flex;
       gap: 0.5rem;
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.05);
       padding: 0.3rem;
       border-radius: 60px;
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
     }
 
     .tab {
@@ -66,16 +70,17 @@
       border: none;
       border-radius: 40px;
       background: transparent;
-      color: #b0bedd;
+      color: #8899bb;
       font-weight: 600;
       font-size: clamp(0.8rem, 1.5vw, 1.1rem);
       cursor: pointer;
       transition: all 0.3s ease;
       letter-spacing: 0.5px;
+      position: relative;
     }
 
     .tab:hover {
-      color: #fff;
+      color: #f0f4ff;
       background: rgba(255, 255, 255, 0.05);
     }
 
@@ -85,31 +90,37 @@
       box-shadow: 0 4px 20px rgba(243, 155, 123, 0.35);
     }
 
-    /* Contenido principal: ocupa todo el espacio restante */
+    /* Contenedor principal para pantallas */
     main {
       flex: 1;
+      position: relative;
+      min-height: 0;
+      margin-top: 0.5rem;
+    }
+
+    /* Pantallas: todas ocupan el mismo espacio y se superponen */
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      min-height: 0;
-      width: 100%;
-    }
-
-    /* Pantallas */
-    .screen {
-      display: none;
-      width: 100%;
-      max-width: 1000px;
-      height: 100%;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 0.5rem;
+      padding: 1rem;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      opacity: 0;
+      transform: scale(0.96);
+      pointer-events: none;
+      overflow: hidden;
     }
 
     .screen.active {
-      display: flex;
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
     }
 
     /* Pantalla de bienvenida */
@@ -122,6 +133,8 @@
       font-weight: 600;
       text-align: center;
       color: #e8edff;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+      margin-bottom: 0.5rem;
     }
 
     .welcome-grid {
@@ -132,35 +145,40 @@
     }
 
     .welcome-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 2px solid rgba(255, 255, 255, 0.1);
-      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      border-radius: 60px;
       padding: 1.2rem 2.8rem;
       font-size: clamp(1.4rem, 3vw, 2.2rem);
       font-weight: 700;
       color: #f0f4ff;
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1);
       backdrop-filter: blur(4px);
       min-width: 180px;
       text-align: center;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
-    }
-
-    .welcome-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: #f39b7b;
-      transform: translateY(-6px) scale(1.02);
-      box-shadow: 0 15px 40px rgba(243, 155, 123, 0.2);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+      letter-spacing: 0.5px;
     }
 
     .welcome-btn .icon {
       display: block;
       font-size: clamp(2.5rem, 5vw, 4rem);
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.2rem;
     }
 
-    /* Pantalla de selección de subcategoría (para Sport) */
+    .welcome-btn:hover {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: #f39b7b;
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 15px 40px rgba(243, 155, 123, 0.15);
+    }
+
+    .welcome-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Pantalla de selección de subcategoría */
     #subcategory-screen {
       gap: 1.5rem;
     }
@@ -170,6 +188,7 @@
       font-weight: 600;
       color: #e8edff;
       text-align: center;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.3);
     }
 
     .subcategory-grid {
@@ -177,26 +196,26 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 1.5rem;
-      margin-top: 1rem;
     }
 
     .subcategory-btn {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.04);
       border: 2px solid rgba(255, 255, 255, 0.08);
-      border-radius: 40px;
+      border-radius: 50px;
       padding: 0.8rem 2rem;
       font-size: clamp(1rem, 2vw, 1.4rem);
       font-weight: 700;
       color: #f0f4ff;
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1);
       backdrop-filter: blur(4px);
       min-width: 140px;
       text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
     }
 
     .subcategory-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.10);
       border-color: #f39b7b;
       transform: translateY(-4px);
       box-shadow: 0 10px 30px rgba(243, 155, 123, 0.15);
@@ -205,6 +224,7 @@
     /* Pantalla de juego */
     #game-screen {
       gap: 0.5rem;
+      justify-content: center;
     }
 
     .scoreboard {
@@ -213,9 +233,9 @@
       gap: 2.5rem;
       font-size: clamp(0.9rem, 1.5vw, 1.1rem);
       font-weight: 500;
-      color: #b0bedd;
-      margin-bottom: 0.5rem;
+      color: #8899bb;
       flex-wrap: wrap;
+      margin-bottom: 0.2rem;
     }
 
     .scoreboard span {
@@ -223,6 +243,7 @@
       padding: 0.3rem 1.2rem;
       border-radius: 40px;
       border: 1px solid rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(4px);
     }
 
     .scoreboard strong {
@@ -233,9 +254,10 @@
     #question {
       font-size: clamp(1.2rem, 3vw, 2.2rem);
       font-weight: 700;
-      margin-bottom: 0.8rem;
+      margin-bottom: 0.5rem;
       color: #e8edff;
       text-align: center;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.2);
     }
 
     .options-container {
@@ -243,28 +265,36 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: clamp(1rem, 3vw, 2.5rem);
-      margin-bottom: 0.8rem;
+      margin-bottom: 0.5rem;
       width: 100%;
+      max-width: 800px;
     }
 
     .option {
       background: rgba(255, 255, 255, 0.04);
-      border-radius: 28px;
+      border-radius: 32px;
       padding: 1rem 0.8rem 1.2rem;
-      width: clamp(140px, 20vw, 220px);
-      transition: all 0.3s ease;
-      border: 2px solid transparent;
-      cursor: pointer;
+      width: clamp(150px, 20vw, 220px);
+      transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1);
+      border: 2px solid rgba(255, 255, 255, 0.06);
+      cursor: default;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 0.4rem;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
     }
 
-    .option:hover:not(.disabled) {
+    .option:not(.disabled) {
+      cursor: pointer;
+    }
+
+    .option:not(.disabled):hover {
       background: rgba(255, 255, 255, 0.08);
-      transform: translateY(-4px);
+      transform: translateY(-6px);
       border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
     }
 
     .option img {
@@ -272,7 +302,7 @@
       height: clamp(80px, 12vw, 130px);
       border-radius: 50%;
       object-fit: cover;
-      border: 3px solid rgba(255, 255, 255, 0.15);
+      border: 3px solid rgba(255, 255, 255, 0.1);
       box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
       transition: 0.3s;
       background: #1f2a3f;
@@ -283,25 +313,28 @@
       font-weight: 600;
       color: #f0f4ff;
       text-align: center;
+      margin-top: 0.2rem;
     }
 
     .option .select-btn {
-      background: #f39b7b;
+      background: linear-gradient(135deg, #f39b7b, #e8835e);
       border: none;
       color: #0b1120;
       font-weight: 700;
-      padding: 0.4rem 1.2rem;
+      padding: 0.4rem 1.4rem;
       border-radius: 40px;
       font-size: clamp(0.7rem, 1vw, 0.9rem);
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.2s;
       letter-spacing: 0.3px;
-      box-shadow: 0 4px 15px rgba(243, 155, 123, 0.25);
+      box-shadow: 0 4px 15px rgba(243, 155, 123, 0.3);
+      width: 100%;
+      max-width: 140px;
     }
 
     .option .select-btn:hover:not(:disabled) {
-      background: #f7b094;
       transform: scale(1.04);
+      box-shadow: 0 6px 25px rgba(243, 155, 123, 0.4);
     }
 
     .option .select-btn:disabled {
@@ -314,11 +347,13 @@
     .option.correct {
       border-color: #4ade80;
       background: rgba(74, 222, 128, 0.08);
+      box-shadow: 0 0 30px rgba(74, 222, 128, 0.1);
     }
 
     .option.wrong {
       border-color: #f87171;
       background: rgba(248, 113, 113, 0.08);
+      box-shadow: 0 0 30px rgba(248, 113, 113, 0.1);
     }
 
     .option .result-badge {
@@ -340,34 +375,46 @@
       font-weight: 600;
       min-height: 2.2rem;
       text-align: center;
+      color: #e8edff;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      margin: 0.2rem 0;
     }
 
     #next-btn {
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: #f0f4ff;
-      padding: 0.6rem 2.5rem;
+      padding: 0.6rem 2.8rem;
       border-radius: 60px;
       font-weight: 600;
       font-size: clamp(0.9rem, 1.2vw, 1rem);
       cursor: pointer;
-      transition: 0.3s;
+      transition: all 0.3s;
       letter-spacing: 0.5px;
-      margin-top: 0.2rem;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
     }
 
-    #next-btn:hover {
+    #next-btn:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.12);
       transform: scale(1.02);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    #next-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
     }
 
     footer {
       flex-shrink: 0;
       text-align: center;
-      color: #556688;
+      color: #445566;
       font-size: clamp(0.6rem, 0.8vw, 0.85rem);
       padding-top: 0.4rem;
       letter-spacing: 0.3px;
+      user-select: none;
     }
 
     /* Responsive */
@@ -376,8 +423,8 @@
         gap: 1rem;
       }
       .welcome-btn {
-        min-width: 130px;
-        padding: 0.8rem 1.5rem;
+        min-width: 120px;
+        padding: 0.8rem 1.2rem;
         font-size: 1.2rem;
       }
       .subcategory-grid {
@@ -464,7 +511,7 @@
         <div id="question">¿Quién tiene mayor valor?</div>
         <div class="options-container" id="options-container"></div>
         <div id="result-message"></div>
-        <button id="next-btn">Siguiente ➜</button>
+        <button id="next-btn" disabled>Siguiente ➜</button>
       </div>
     </main>
 
@@ -593,6 +640,21 @@
     }
 
     // --------------------------------------------------------------
+    //  CAMBIO DE PANTALLA CON TRANSICIÓN
+    // --------------------------------------------------------------
+    function showScreen(screenId) {
+      // Ocultar todas
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      // Mostrar la deseada
+      const target = document.getElementById(screenId);
+      if (target) {
+        // Forzar reflujo para animación
+        void target.offsetWidth;
+        target.classList.add('active');
+      }
+    }
+
+    // --------------------------------------------------------------
     //  RENDER JUEGO
     // --------------------------------------------------------------
     function renderRound() {
@@ -640,7 +702,6 @@
       resultMessage.textContent = '';
       isAnswered = false;
       nextBtn.disabled = true;
-      nextBtn.style.opacity = '0.5';
     }
 
     function handleSelection(selectedIndex) {
@@ -683,7 +744,6 @@
       }
 
       nextBtn.disabled = false;
-      nextBtn.style.opacity = '1';
     }
 
     function nextRound() {
@@ -703,10 +763,7 @@
       roundItems = getTwoRandomItems(currentItems);
       renderRound();
       questionEl.textContent = `¿Quién tiene mayor valor en ${categoryLabel}?`;
-      // Mostrar pantalla de juego
-      welcomeScreen.classList.remove('active');
-      subcategoryScreen.classList.remove('active');
-      gameScreen.classList.add('active');
+      showScreen('game-screen');
     }
 
     function loadCategory(categoryKey) {
@@ -716,13 +773,8 @@
         tab.classList.toggle('active', tab.dataset.category === categoryKey);
       });
 
-      // Ocultar welcome
-      welcomeScreen.classList.remove('active');
-
       if (categoryKey === 'sport') {
-        // Mostrar pantalla de selección de subcategoría
-        gameScreen.classList.remove('active');
-        subcategoryScreen.classList.add('active');
+        showScreen('subcategory-screen');
         return;
       }
 
@@ -774,12 +826,9 @@
     nextBtn.addEventListener('click', nextRound);
 
     // --------------------------------------------------------------
-    //  INICIO: mostrar pantalla de bienvenida
+    //  INICIO: mostrar bienvenida
     // --------------------------------------------------------------
-    // Aseguramos que solo welcome esté activa
-    welcomeScreen.classList.add('active');
-    subcategoryScreen.classList.remove('active');
-    gameScreen.classList.remove('active');
+    showScreen('welcome-screen');
     // Ninguna pestaña activa
     tabs.forEach(tab => tab.classList.remove('active'));
     currentCategory = null;
